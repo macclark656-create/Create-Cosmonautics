@@ -1,5 +1,6 @@
 package dev.devce.rocketnautics.mixin;
 
+import net.neoforged.bus.api.IEventBus;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -14,7 +15,7 @@ public abstract class SiftBlockBootstrapMixin {
             at = @At("RETURN"),
             remap = false
     )
-    private void rocketnautics$initializeSiftBlocks(CallbackInfo ci) {
+    private void rocketnautics$initializeSiftBlocks(IEventBus modEventBus, CallbackInfo ci) {
         try {
             // Force ModBlocks static registration while registries are still open.
             // The Sift queues the constructed blocks in ModRegistration for RegisterEvent.
