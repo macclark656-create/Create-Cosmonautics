@@ -47,11 +47,15 @@ public final class ElectroEnergeticsDimensionTransfer {
             removeConnection = dataClass.getMethod("removeConnectionNoDrops", connectionClass);
             removeNode = dataClass.getMethod("removeNode", nodeClass);
 
+            Set<Object> movedPlotIds = new HashSet<>();
+            Method getUniqueId = Class.forName("dev.ryanhcode.sable.companion.SubLevelAccess").getMethod("getUniqueId");
+            for (Object subLevel : movedSubLevels) movedPlotIds.add(getUniqueId.invoke(subLevel));
+
             Set<Object> moved = Collections.newSetFromMap(new IdentityHashMap<>());
             for (Object node : (Iterable<?>) getNodes.invoke(sourceData)) {
                 BlockPos pos = (BlockPos) nodeClass.getMethod("sourcePos").invoke(node);
                 Object containing = getContaining.invoke(companion, source, pos);
-                if (containing != null && movedSubLevels.contains(containing)) moved.add(node);
+                if (containing != null && movedPlotIds.contains(getUniqueId.invoke(containing))) moved.add(node);
             }
             if (moved.isEmpty()) return;
 
