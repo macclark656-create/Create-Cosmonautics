@@ -94,6 +94,9 @@ public class RocketNautics {
         if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) {
             modEventBus.register(dev.devce.rocketnautics.client.ClientModEvents.class);
             modEventBus.register(RocketNauticsClient.class);
+            if (ModList.get().isLoaded("iris")) {
+                modEventBus.register(dev.devce.rocketnautics.client.render.spaceRenderer.SpaceRenderer.class);
+            }
             NeoForge.EVENT_BUS.register(dev.devce.rocketnautics.client.RocketNauticsClientEvents.class);
             net.createmod.ponder.foundation.PonderIndex.addPlugin(new dev.devce.rocketnautics.ponder.RocketPonderPlugin());
 
