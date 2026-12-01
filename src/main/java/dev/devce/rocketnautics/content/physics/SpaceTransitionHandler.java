@@ -11,7 +11,7 @@ import dev.devce.rocketnautics.content.orbit.universe.CubePlanet;
 import dev.devce.rocketnautics.mixin.SubLevelHoldingChunkAccessor;
 import dev.devce.rocketnautics.mixin.SubLevelHoldingChunkMapAccessor;
 import dev.devce.rocketnautics.network.SeamlessTransitionPayload;
-import dev.egg.SubLevelWarper;
+import dev.egg.dimensionalsable.SubLevelWarper;
 import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
 import dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
@@ -99,7 +99,7 @@ public class SpaceTransitionHandler {
                         // note that unlike when we're exiting a deep space instance, we know for a fact the involved sublevels are loaded.
                         WARP_ENTITY_DETECTION_TOLERANCE = 10;
                         PREMUL_ROTATION = rotation;
-                        SubLevelWarper.WarpSubLevel(ship, deepSpace, claimed.getCenter().get(new Vector3d()));
+                        SubLevelWarper.warpConnectedSubLevels(ship, deepSpace, claimed.getCenter().get(new Vector3d()), rotation);
                         WARP_ENTITY_DETECTION_TOLERANCE = 0;
                         PREMUL_ROTATION = null;
                         riding.forEach((p, e) -> p.startRiding(deepSpace.getEntity(e), true));
@@ -206,7 +206,7 @@ public class SpaceTransitionHandler {
                     Vector3d offset = pos.sub(instance.getCenter(), new Vector3d());
                     WARP_ENTITY_DETECTION_TOLERANCE = 10;
                     PREMUL_ROTATION = rot;
-                    SubLevelWarper.WarpSubLevel(ship, destLevel, rot.transform(offset).add(destPos));
+                    SubLevelWarper.warpConnectedSubLevels(ship, destLevel, rot.transform(offset).add(destPos), rot);
                     WARP_ENTITY_DETECTION_TOLERANCE = 0;
                     PREMUL_ROTATION = null;
                 }

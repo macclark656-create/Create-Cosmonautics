@@ -61,6 +61,9 @@ public class RocketNautics {
     public RocketNautics(IEventBus modEventBus, net.neoforged.fml.ModContainer modContainer) {
         LOGGER.info("Initializing Cosmonautics!");
 
+        // Preserve the bundled Sable block-entity compatibility hooks without registering a duplicate mod ID.
+        new dev.egg.DimensionalSable(modEventBus, modContainer);
+
         // Register mod configurations
         modContainer.registerConfig(ModConfig.Type.SERVER, RocketConfig.SERVER_SPEC);
         modContainer.registerConfig(ModConfig.Type.CLIENT, RocketConfig.CLIENT_SPEC);
@@ -91,6 +94,9 @@ public class RocketNautics {
         if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) {
             modEventBus.register(dev.devce.rocketnautics.client.ClientModEvents.class);
             modEventBus.register(RocketNauticsClient.class);
+            if (ModList.get().isLoaded("iris")) {
+                modEventBus.register(dev.devce.rocketnautics.client.render.spaceRenderer.SpaceRenderer.class);
+            }
             NeoForge.EVENT_BUS.register(dev.devce.rocketnautics.client.RocketNauticsClientEvents.class);
             net.createmod.ponder.foundation.PonderIndex.addPlugin(new dev.devce.rocketnautics.ponder.RocketPonderPlugin());
 

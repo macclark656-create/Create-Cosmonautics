@@ -6,8 +6,6 @@ import dev.devce.rocketnautics.RocketNautics;
 import dev.devce.rocketnautics.content.RocketDimensions;
 import dev.devce.rocketnautics.content.orbit.DeepSpaceData;
 import dev.devce.rocketnautics.content.orbit.universe.CubePlanet;
-import net.irisshaders.iris.Iris;
-import net.irisshaders.iris.config.IrisConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
@@ -20,22 +18,32 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.orekit.time.AbsoluteDate;
 
-@EventBusSubscriber(modid = RocketNautics.MODID, value = Dist.CLIENT)
 public final class SpaceRenderer {
 
     private static Boolean queuedShaderState = null;
     private static boolean shadersSuppressed = false;
-    private static final IrisConfig config = Iris.getIrisConfig();
+
+    
+    private static boolean areShadersEnabled() {
+        try {
+            Class<?> iris = Class.forName("net.irisshaders.iris.Iris");
+            Object config = iris.getMethod("getIrisConfig").invoke(null);
+            return (boolean) config.getClass().getMethod("areShadersEnabled").invoke(config);
+        } catch (ReflectiveOperationException ignored) {
+            return false;
+        }
+    }
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post e) {
         if (queuedShaderState == null) return;
         try {
-            config.setShadersEnabled(queuedShaderState);
-            config.save();
-
-            Iris.reload();
-        } catch (Exception ignored) {}
+            Class<?> iris = Class.forName("net.irisshaders.iris.Iris");
+            Object config = iris.getMethod("getIrisConfig").invoke(null);
+            config.getClass().getMethod("setShadersEnabled", boolean.class).invoke(config, queuedShaderState);
+            config.getClass().getMethod("save").invoke(config);
+            iris.getMethod("reload").invoke(null);
+        } catch (ReflectiveOperationException ignored) {}
 
         queuedShaderState = null;
     }
@@ -53,7 +61,7 @@ public final class SpaceRenderer {
         ResourceKey<Level> dimension = mc.level.dimension();
 
         if (dimension == RocketDimensions.DEEP_SPACE || RocketConfig.CLIENT.enableCustomSky.get()) {
-            if (config.areShadersEnabled()) {
+            if (areShadersEnabled()) {
                 queuedShaderState = false;
                 shadersSuppressed = true;
             }

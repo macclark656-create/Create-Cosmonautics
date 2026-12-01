@@ -27,6 +27,7 @@
     "SubLevelHoldingChunkMapAccessor",
     "SubLevelPhysicsSystemMixin",
     "SubLevelWarperMixin",
+    "SiftBlockBootstrapMixin",
     "compat.C2MEDensityFunctionFixer"
   ],
   "client": [

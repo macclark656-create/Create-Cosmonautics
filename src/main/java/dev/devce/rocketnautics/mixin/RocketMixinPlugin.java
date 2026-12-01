@@ -21,6 +21,9 @@ public class RocketMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String s, String s1) {
+        if ("dev.devce.rocketnautics.mixin.SiftBlockBootstrapMixin".equals(s1)) {
+            return FMLLoader.getLoadingModList().getModFileById("the_sift") != null;
+        }
         if ("dev.devce.rocketnautics.mixin.compat.C2MEDensityFunctionFixer".equals(s1)) {
             return FMLLoader.getLoadingModList().getModFileById("c2me") != null;
         }

@@ -9,14 +9,12 @@ import dev.egg.registries.blockentities.simulated.*;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
-import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
 
 import java.util.Set;
 
-// The value here should match an entry in the META-INF/neoforge.mods.toml file
-@Mod(DimensionalSable.MODID)
+// Compatibility bootstrap for the bundled Sable dimension helpers; not a separate mod entrypoint.
 public class DimensionalSable {
     public static final String MODID = "dimensional_sable";
     public static final Logger LOGGER = LogUtils.getLogger();
