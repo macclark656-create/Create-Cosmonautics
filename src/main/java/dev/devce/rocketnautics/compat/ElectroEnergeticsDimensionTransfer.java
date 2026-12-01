@@ -2,6 +2,7 @@ package dev.devce.rocketnautics.compat;
 
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
@@ -22,7 +23,7 @@ public final class ElectroEnergeticsDimensionTransfer {
         try {
             Class<?> companionClass = Class.forName("dev.ryanhcode.sable.companion.SableCompanion");
             Object companion = companionClass.getField("INSTANCE").get(null);
-            Method getContaining = companionClass.getMethod("getContaining", ServerLevel.class, BlockPos.class);
+            Method getContaining = companionClass.getMethod("getContaining", net.minecraft.world.level.Level.class, Vec3i.class);
 
             Class<?> dataClass = Class.forName("com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData");
             Method load = dataClass.getMethod("load", ServerLevel.class);
