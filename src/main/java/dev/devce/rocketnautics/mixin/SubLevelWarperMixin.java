@@ -16,9 +16,12 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
+import java.util.Set;
 
 @Mixin(value = SubLevelWarper.class, remap = false)
 public class SubLevelWarperMixin {
+    private record Rocketnautics$TransferContext(ServerLevel source, Set<Object> nodes) {}
+    private static final ThreadLocal<Rocketnautics$TransferContext> ROCKETNAUTICS$EE_TRANSFER = new ThreadLocal<>();
 
     @WrapOperation(
             method = "teleportAllEntities",
@@ -35,11 +38,27 @@ public class SubLevelWarperMixin {
         return original.call(box, amount + SpaceTransitionHandler.WARP_ENTITY_DETECTION_TOLERANCE);
     }
 
-    /**
-     * Electro Energetics stores nodes and wires per dimension. Dimensional Sable
-     * preserves plot block positions while moving the plot to another ServerLevel,
-     * so migrate that plot's infrastructure after the destination plots are loaded.
-     */
+    @Inject(
+            method = "warpConnectedSubLevels(Ldev/ryanhcode/sable/sublevel/ServerSubLevel;Ljava/util/List;Lnet/minecraft/server/level/ServerLevel;Lorg/joml/Vector3d;Lorg/joml/Quaterniond;)I",
+            at = @At("HEAD")
+    )
+    private static void rocketnautics$captureElectroEnergetics(
+            ServerSubLevel targetSubLevel,
+            List<ServerSubLevel> dependents,
+            ServerLevel destination,
+            Vector3d position,
+            Quaterniond orientationTransform,
+            CallbackInfoReturnable<Integer> cir
+    ) {
+        ServerLevel source = targetSubLevel.getLevel();
+        if (source == destination) {
+            ROCKETNAUTICS$EE_TRANSFER.remove();
+            return;
+        }
+        Set<Object> nodes = ElectroEnergeticsDimensionTransfer.captureNodes(source, dependents);
+        ROCKETNAUTICS$EE_TRANSFER.set(new Rocketnautics$TransferContext(source, nodes));
+    }
+
     @Inject(
             method = "warpConnectedSubLevels(Ldev/ryanhcode/sable/sublevel/ServerSubLevel;Ljava/util/List;Lnet/minecraft/server/level/ServerLevel;Lorg/joml/Vector3d;Lorg/joml/Quaterniond;)I",
             at = @At("RETURN")
@@ -52,9 +71,9 @@ public class SubLevelWarperMixin {
             Quaterniond orientationTransform,
             CallbackInfoReturnable<Integer> cir
     ) {
-        if (cir.getReturnValue() == null || cir.getReturnValue() <= 0) return;
-        ServerLevel source = targetSubLevel.getLevel();
-        if (source == destination) return;
-        ElectroEnergeticsDimensionTransfer.transfer(source, destination, dependents);
+        Rocketnautics$TransferContext context = ROCKETNAUTICS$EE_TRANSFER.get();
+        ROCKETNAUTICS$EE_TRANSFER.remove();
+        if (context == null || cir.getReturnValue() == null || cir.getReturnValue() <= 0) return;
+        ElectroEnergeticsDimensionTransfer.transfer(context.source(), destination, context.nodes());
     }
 }
