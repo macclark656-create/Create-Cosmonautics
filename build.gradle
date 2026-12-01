@@ -155,6 +155,15 @@ dependencies {
     }
     implementation("dev.ryanhcode.sable-companion:sable-companion-common-${minecraft_version}:${sable_companion_version}")
 
+    // Bundle Dimensional Sable as Jar-in-Jar so NeoForge can deduplicate it
+    // when other mods include the same library.
+    jarJar(implementation("maven.modrinth:dimensional-sable:1.0.5")) {
+        version {
+            strictly '[1.0.5,1.1.0)'
+            prefer '1.0.5'
+        }
+    }
+
     implementation("dev.ryanhcode.offroad:offroad-neoforge-${minecraft_version}:${offroad_version}") { transitive = false }
     implementation("dev.simulated_team.simulated:simulated-neoforge-${minecraft_version}:${simulated_version}") { transitive = false }
     implementation("dev.eriksonn.aeronautics:aeronautics-neoforge-${minecraft_version}:${aeronautics_version}") { transitive = false }
