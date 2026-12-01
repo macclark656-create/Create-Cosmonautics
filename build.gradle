@@ -157,10 +157,12 @@ dependencies {
 
     // Bundle Dimensional Sable as Jar-in-Jar so NeoForge can deduplicate it
     // when other mods include the same library.
-    jarJar(implementation("maven.modrinth:dimensional-sable:1.0.5")) {
+    // Use the same Dimensional Sable 1.1.x line bundled by Riftborne beta 6.
+    // Jar-in-Jar lets NeoForge deduplicate the shared mod instead of loading two copies.
+    jarJar(implementation("maven.modrinth:Iq9c4mLa:qU6WVBqC")) {
         version {
-            strictly '[1.0.5,1.1.0)'
-            prefer '1.0.5'
+            strictly '[1.1.0,1.2.0)'
+            prefer '1.1.0'
         }
     }
 
